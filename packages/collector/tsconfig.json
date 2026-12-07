@@ -4,8 +4,18 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "outDir": "dist",
-    "rootDir": ".",
-    "types": ["node"]
+    "types": [
+      "node"
+    ],
+    "paths": {
+      "@llmscope/sdk": [
+        "../sdk/src/index.ts"
+      ]
+    }
   },
-  "include": ["src", "test", "vitest.config.ts"]
+  "include": [
+    "src",
+    "test",
+    "vitest.config.ts"
+  ]
 }

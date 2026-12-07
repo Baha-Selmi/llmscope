@@ -27,3 +27,10 @@ One line each: what was chosen and why.
 - **Client disconnect mid-stream aborts the upstream request and records the span as `error`** — saves tokens and makes the failure visible.
 - **Built-in `mock` provider implemented as a `fetch` replacement** that speaks the OpenAI protocol — exercises exactly the same proxy code path as real providers.
 - **Trace/span ids are 32/16 hex chars** — directly usable as OpenTelemetry ids in the OTLP export.
+- **SDK has zero runtime dependencies and duck-types clients** (`chat.completions.create` / `messages.create`) — works with any OpenAI/Anthropic SDK version and OpenAI-compatible clones without peer deps.
+- **SDK context via AsyncLocalStorage** — nested spans need no manual parent passing and concurrent traces stay isolated.
+- **A trace is shipped once, when its root callback settles** — one request per trace; spans that finish after the root (e.g. a stream consumed later) are not included (documented).
+- **`span()` outside a trace starts a new trace; wrapped calls outside a trace become single-span traces** — nothing is silently dropped.
+- **SDK hides the usage-only chunk it injected into OpenAI streams** — same contract as the proxy.
+- **A stream the caller stops reading early is recorded as ok with `metadata.streamAbandoned = true`** — breaking out of a loop is legitimate, not an error.
+- **SDK transport failures are swallowed (one console.warn) and never throw into user code** — observability must not break the app.
