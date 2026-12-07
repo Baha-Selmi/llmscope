@@ -200,3 +200,13 @@ describe('settings, pricing and retention', () => {
     expect(store.listTraces({}).total).toBe(0);
   });
 });
+
+describe('Store.stats unknown prices', () => {
+  it('reports null per-model cost when no call has a known price', () => {
+    const store = makeStore();
+    store.recordTrace({ id: 'u1', name: 'x', source: 'proxy', spans: [llmSpan({ model: 'mystery', startTime: 1000, endTime: 2000 })] });
+    const s = store.stats('all', 10_000);
+    expect(s.callsPerModel).toEqual([{ model: 'mystery', calls: 1, cost: null, errors: 0 }]);
+    expect(s.totalCostUsd).toBe(0);
+  });
+});

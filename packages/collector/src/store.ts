@@ -418,7 +418,7 @@ export class Store {
     const series = new Map<number, { t: number; cost: number; calls: number; errors: number }>();
     for (let t = Math.floor(first / size) * size; t <= now; t += size) series.set(t, { t, cost: 0, calls: 0, errors: 0 });
 
-    const models = new Map<string, { model: string; calls: number; cost: number; errors: number }>();
+    const models = new Map<string, { model: string; calls: number; cost: number | null; errors: number }>();
     const latencies: number[] = [];
     let cost = 0;
     let errors = 0;
@@ -439,9 +439,9 @@ export class Store {
       if (isErr) b.errors++;
       series.set(key, b);
       const name = r.model ?? 'unknown';
-      const m = models.get(name) ?? { model: name, calls: 0, cost: 0, errors: 0 };
+      const m = models.get(name) ?? { model: name, calls: 0, cost: null, errors: 0 };
       m.calls++;
-      m.cost += c;
+      if (r.cost_usd != null) m.cost = (m.cost ?? 0) + r.cost_usd;
       if (isErr) m.errors++;
       models.set(name, m);
     }

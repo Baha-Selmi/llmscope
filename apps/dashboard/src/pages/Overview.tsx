@@ -129,7 +129,7 @@ export function Overview() {
                     </defs>
                     <CartesianGrid vertical={false} stroke={c.grid} />
                     <XAxis dataKey="t" tickFormatter={(t: number) => formatBucket(t, bucket)} tick={tick} stroke={c.axis} tickLine={false} minTickGap={28} />
-                    <YAxis tickFormatter={(v: number) => formatCost(v)} tick={tick} stroke={c.axis} axisLine={false} tickLine={false} width={64} />
+                    <YAxis tickFormatter={(v: number) => (v > 0 && v < 1 ? `$${Number(v.toFixed(3))}` : formatCost(v))} tick={tick} stroke={c.axis} axisLine={false} tickLine={false} width={64} />
                     <Tooltip
                       cursor={{ stroke: c.axis, strokeDasharray: '3 3' }}
                       content={({ active, payload }: TipProps<Point>) => {

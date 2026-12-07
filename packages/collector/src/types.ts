@@ -97,7 +97,8 @@ export interface Stats {
   outputTokens: number;
   bucket: 'hour' | 'day';
   costOverTime: { t: number; cost: number; calls: number; errors: number }[];
-  callsPerModel: { model: string; calls: number; cost: number; errors: number }[];
+  /** cost is null when no call of that model has a known price. */
+  callsPerModel: { model: string; calls: number; cost: number | null; errors: number }[];
 }
 
 export interface Facets {

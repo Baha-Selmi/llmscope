@@ -10,4 +10,9 @@ if (existsSync(dash)) {
 } else {
   console.warn('dashboard dist not found; build @llmscope/dashboard first to bundle the UI');
 }
+// npm shows the package README; ship the repo README and license with the package.
+for (const f of ['README.md', 'LICENSE']) {
+  const src = here(`../../../${f}`);
+  if (existsSync(src)) cpSync(src, here(`../${f}`));
+}
 try { chmodSync(here('../dist/cli.js'), 0o755); } catch { /* windows */ }
