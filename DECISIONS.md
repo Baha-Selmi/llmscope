@@ -41,3 +41,10 @@ One line each: what was chosen and why.
 - **Live inserts are filtered client-side against the active filters** (search text checked against name/model/error only) — avoids a refetch per event; a manual reload gives exact server-side search.
 - **Filters live in the URL query string** — shareable/bookmarkable views and back-button friendly.
 - **Added `GET /api/spans/:id`** — the Compare view deep-links to a single span (`/compare?span=…`).
+- **Default port 7337** — memorable, unlikely to clash with common dev servers or OTLP (4317/4318).
+- **`--demo` uses an in-memory DB** — demo data never pollutes the user's real trace database and resets each run.
+- **Demo uses the built-in `mock` upstream by default** so the proxy and Compare/replay work without API keys; real providers are still available when their env keys are set.
+- **Demo data is generated with a seeded PRNG** (mulberry32) — reproducible screenshots and deterministic tests; a live ticker adds a trace every 2.5–7 s.
+- **Demo prompts deliberately include a fake email and API key** — shows the redaction pipeline working on first launch.
+- **Trace error message = first errored span that has a message** — a failed parent with no message shouldn't hide the child's real error.
+- **CLI uses `node:util` parseArgs** — no CLI framework dependency.

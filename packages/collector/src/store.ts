@@ -305,7 +305,7 @@ export class Store {
       const known = vals.filter((v): v is number => v != null);
       return known.length ? known.reduce((a, b) => a + b, 0) : null;
     };
-    const errored = spans.find((s) => s.status === 'error');
+    const errored = spans.find((s) => s.status === 'error' && s.error_message) ?? spans.find((s) => s.status === 'error');
     this.db
       .prepare(`UPDATE traces SET model = ?, provider = ?, start_time = ?, end_time = ?, latency_ms = ?, ttft_ms = ?,
         input_tokens = ?, output_tokens = ?, tokens_estimated = ?, cost_usd = ?, status = ?, error_message = ?, span_count = ?

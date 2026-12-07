@@ -8,6 +8,7 @@ import { CostEngine, loadDefaultPricing } from './pricing.js';
 import { registerApi } from './api.js';
 import { registerProxy } from './proxy/index.js';
 import { ValidationError } from './validate.js';
+import { seedDemo, startDemoTicker } from './demo.js';
 import type { PricingTable } from './types.js';
 import type { UpstreamOptions } from './proxy/config.js';
 
@@ -22,6 +23,8 @@ export interface ServerOptions {
   staticDir?: string | null;
   /** Speed multiplier for the built-in mock provider's simulated latency (tests use 0). */
   mockSpeed?: number;
+  /** In demo mode, emit a new fake trace every few seconds (default true). */
+  demoTicker?: boolean;
 }
 
 export interface Built {
@@ -69,7 +72,14 @@ export async function buildServer(opts: ServerOptions = {}): Promise<Built> {
     });
   }
 
+  let stopTicker: (() => void) | null = null;
+  if (opts.demo) {
+    if (store.count() === 0) seedDemo(store);
+    if (opts.demoTicker !== false) stopTicker = startDemoTicker(store);
+  }
+
   app.addHook('onClose', async () => {
+    stopTicker?.();
     clearInterval(timer);
     db.close();
   });
