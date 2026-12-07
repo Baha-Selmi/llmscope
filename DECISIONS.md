@@ -18,3 +18,12 @@ One line each: what was chosen and why.
 - **Fastify logger disabled entirely** — the simplest guarantee that bodies never hit stdout; errors are printed as one-line messages.
 - **Secret-looking object keys (apiKey, authorization, password…) are blanked when API-key redaction is on** — catches secrets that don't match a known key pattern.
 - **No CORS headers on the API** — browsers on other origins cannot call the local collector (JSON POSTs need a preflight that fails).
+- **Proxy injects `stream_options.include_usage` and strips the extra usage-only chunk** when the client didn't ask for it — provider-reported tokens for streams without changing what the client sees.
+- **Configured upstream API key wins over the client's Authorization header**; with no configured key the client's header is forwarded — lets apps keep a dummy key while the collector holds the real one, or vice versa.
+- **Recorded model = the model the client requested**; the upstream's resolved snapshot name goes to `metadata.responseModel` — keeps model filters/charts stable across dated snapshots.
+- **`claude*` models route to the Anthropic adapter automatically** (unless the default upstream is `mock`); `x-llmscope-provider` overrides routing per request.
+- **Anthropic adapter is text-only** — tool use / images are flattened to placeholders; documented as a known limitation.
+- **TTFT = time from request receipt to the first content-bearing delta** (not the first byte) — a role-only first chunk isn't a "token".
+- **Client disconnect mid-stream aborts the upstream request and records the span as `error`** — saves tokens and makes the failure visible.
+- **Built-in `mock` provider implemented as a `fetch` replacement** that speaks the OpenAI protocol — exercises exactly the same proxy code path as real providers.
+- **Trace/span ids are 32/16 hex chars** — directly usable as OpenTelemetry ids in the OTLP export.

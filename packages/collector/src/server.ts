@@ -6,6 +6,7 @@ import { openDatabase } from './db.js';
 import { Store } from './store.js';
 import { CostEngine, loadDefaultPricing } from './pricing.js';
 import { registerApi } from './api.js';
+import { registerProxy } from './proxy/index.js';
 import { ValidationError } from './validate.js';
 import type { PricingTable } from './types.js';
 import type { UpstreamOptions } from './proxy/config.js';
@@ -19,6 +20,8 @@ export interface ServerOptions {
   demo?: boolean;
   /** Directory with the built dashboard. null disables static serving. */
   staticDir?: string | null;
+  /** Speed multiplier for the built-in mock provider's simulated latency (tests use 0). */
+  mockSpeed?: number;
 }
 
 export interface Built {
@@ -46,6 +49,7 @@ export async function buildServer(opts: ServerOptions = {}): Promise<Built> {
   });
 
   registerApi(app, { store, upstream, demo: opts.demo ?? false });
+  registerProxy(app, { store, upstream, mockSpeed: opts.mockSpeed });
 
   const retention = () => {
     const days = store.getSettings().retentionDays;
