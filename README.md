@@ -2,7 +2,7 @@
 
 **See every prompt, response, token and dollar your LLM app spends — locally, with one command and no account.**
 
-[![CI](https://github.com/llmscope/llmscope/actions/workflows/ci.yml/badge.svg)](https://github.com/llmscope/llmscope/actions/workflows/ci.yml)
+[![CI](https://github.com/Baha-Selmi/llmscope/actions/workflows/ci.yml/badge.svg)](https://github.com/Baha-Selmi/llmscope/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 llmscope is a local-first observability tool for LLM applications. It traces prompts, responses, latency (including time-to-first-token), token usage, cost and failures from any app, stores them in a SQLite file on your machine, and shows them in a fast dashboard. Capture traffic with a drop-in **OpenAI-compatible proxy** or the **Node SDK**.
@@ -27,7 +27,7 @@ Open <http://127.0.0.1:7337>. That's it.
 From source:
 
 ```bash
-git clone https://github.com/llmscope/llmscope && cd llmscope
+git clone https://github.com/Baha-Selmi/llmscope && cd llmscope
 pnpm install
 pnpm dev                   # collector (demo data) on :7337 + dashboard with HMR on :5173
 ```

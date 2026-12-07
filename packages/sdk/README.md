@@ -1,6 +1,6 @@
 # @llmscope/sdk
 
-Node SDK for [llmscope](https://github.com/llmscope/llmscope) — local-first LLM observability.
+Node SDK for [llmscope](https://github.com/Baha-Selmi/llmscope) — local-first LLM observability.
 
 ```bash
 npm install @llmscope/sdk

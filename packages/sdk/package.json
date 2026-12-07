@@ -4,15 +4,15 @@
   "description": "Node SDK for llmscope: wrap OpenAI/Anthropic clients and trace nested agent spans to your local collector.",
   "type": "module",
   "license": "MIT",
-  "author": "llmscope contributors",
-  "homepage": "https://github.com/llmscope/llmscope#readme",
+  "author": "Baha Selmi",
+  "homepage": "https://github.com/Baha-Selmi/llmscope#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/llmscope/llmscope.git",
+    "url": "git+https://github.com/Baha-Selmi/llmscope.git",
     "directory": "packages/sdk"
   },
   "bugs": {
-    "url": "https://github.com/llmscope/llmscope/issues"
+    "url": "https://github.com/Baha-Selmi/llmscope/issues"
   },
   "keywords": [
     "llm",
