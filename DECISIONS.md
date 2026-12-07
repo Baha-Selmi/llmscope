@@ -51,3 +51,7 @@ One line each: what was chosen and why.
 - **Replay sends the stored (already redacted) prompt** — the raw prompt is never kept, by design; replays of prompts containing redacted secrets will differ from the original call. Documented in the Compare UI.
 - **Replay is non-streaming and recorded as its own trace (`source=replay`, tag `replay`, `metadata.replayOf`)** — replays cost money and deserve the same visibility as any call.
 - **Upstream failures during replay return 200 with `replay.status = error`** — the comparison itself succeeded; the UI shows the error side by side.
+- **OTLP export is OTLP/JSON (not protobuf), one resource/scope** — human-readable, POSTable to any OTLP/HTTP collector at `/v1/traces`, no protobuf dependency.
+- **OTLP attributes follow the GenAI semantic conventions where they exist** (`gen_ai.system`, `gen_ai.request.model`, `gen_ai.usage.*`); llmscope-specific values use the `llmscope.*` namespace.
+- **Non-hex ids (e.g. from custom SDK spans) are mapped to stable SHA-256-derived hex ids** in OTLP — parent links survive the export.
+- **Exports are built in memory** — fine for local volumes; streaming export is on the roadmap.

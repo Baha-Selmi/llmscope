@@ -5,6 +5,7 @@ import { parseFilters, parseIngest, parseRange, parseSettingsPatch, ValidationEr
 import { parsePricingTable } from './pricing.js';
 import { describeUpstreams, type UpstreamOptions } from './proxy/config.js';
 import { VERSION } from './version.js';
+import { toOtlp } from './otel.js';
 
 export interface ApiDeps {
   store: Store;
@@ -52,6 +53,17 @@ export function registerApi(app: FastifyInstance, { store, upstream, demo }: Api
     const table = parsePricingTable(req.body);
     if (!table) throw new ValidationError('pricing must be { models: { "<model>": { input: number>=0, output: number>=0 } } }');
     return store.setPricing(table);
+  });
+
+  app.get('/api/export', async (req, reply) => {
+    const q = req.query as { format?: unknown };
+    const format = q.format ?? 'json';
+    if (format !== 'json' && format !== 'otlp') throw new ValidationError('format must be json or otlp');
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    reply.header('content-type', 'application/json; charset=utf-8');
+    reply.header('content-disposition', `attachment; filename="llmscope-export-${format === 'otlp' ? 'otlp-' : ''}${stamp}.json"`);
+    if (format === 'otlp') return toOtlp(store.iterateTraces());
+    return { exportedAt: new Date().toISOString(), version: VERSION, traces: [...store.iterateTraces()] };
   });
 
   // Live updates for the dashboard (Server-Sent Events).
