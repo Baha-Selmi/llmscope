@@ -23,6 +23,12 @@ export function registerApi(app: FastifyInstance, { store, upstream, demo }: Api
     return t;
   });
 
+  app.get<{ Params: { id: string } }>('/api/spans/:id', async (req, reply) => {
+    const s = store.getSpan(req.params.id);
+    if (!s) return reply.code(404).send({ error: 'span not found' });
+    return s;
+  });
+
   app.delete('/api/traces', async () => {
     store.clear();
     return { ok: true };

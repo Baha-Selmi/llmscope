@@ -108,3 +108,13 @@ describe('REST API', () => {
     await a2.close();
   });
 });
+
+describe('span lookup', () => {
+  it('returns a span by id or 404', async () => {
+    await app.inject({ method: 'POST', url: '/api/ingest', payload: payload('sp') });
+    const r = await app.inject({ method: 'GET', url: '/api/spans/sp-llm' });
+    expect(r.statusCode).toBe(200);
+    expect(r.json()).toMatchObject({ id: 'sp-llm', traceId: 'sp', kind: 'llm' });
+    expect((await app.inject({ method: 'GET', url: '/api/spans/missing' })).statusCode).toBe(404);
+  });
+});

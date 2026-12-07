@@ -34,3 +34,10 @@ One line each: what was chosen and why.
 - **SDK hides the usage-only chunk it injected into OpenAI streams** — same contract as the proxy.
 - **A stream the caller stops reading early is recorded as ok with `metadata.streamAbandoned = true`** — breaking out of a loop is legitimate, not an error.
 - **SDK transport failures are swallowed (one console.warn) and never throw into user code** — observability must not break the app.
+- **Dashboard uses no UI kit — Tailwind + a handful of local components** — small bundle, no CDN/fonts, full control of focus states and dark mode.
+- **Chart colors validated with the dataviz palette checker** (blue `#257de0`/`#338ced` series, `#dc3c3d` for failures; separate light/dark steps) — single-hue charts, errors as a stacked status series with legend, plus a models table as the accessible table view.
+- **Dark mode = class strategy, defaults to the OS preference, persisted in localStorage; set before first paint** — no flash of wrong theme.
+- **One shared EventSource for the whole app** — live list and overview refresh share one connection; overview refetch is throttled to 4s.
+- **Live inserts are filtered client-side against the active filters** (search text checked against name/model/error only) — avoids a refetch per event; a manual reload gives exact server-side search.
+- **Filters live in the URL query string** — shareable/bookmarkable views and back-button friendly.
+- **Added `GET /api/spans/:id`** — the Compare view deep-links to a single span (`/compare?span=…`).
