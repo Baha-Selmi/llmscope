@@ -209,7 +209,7 @@ export function Overview() {
                     {s.callsPerModel.map((m) => (
                       <tr key={m.model} className="border-t border-black/[0.06] dark:border-white/[0.06]">
                         <td className="px-4 py-2">
-                          <Link className="font-mono text-xs hover:underline" to={`/traces?model=${encodeURIComponent(m.model)}`}>{m.model}</Link>
+                          <Link className="whitespace-nowrap font-mono text-xs hover:underline" to={`/traces?model=${encodeURIComponent(m.model)}`}>{m.model}</Link>
                         </td>
                         <td className="num px-2 py-2 text-right">{formatNumber(m.calls)}</td>
                         <td className="num px-2 py-2 text-right">{formatPercent(m.calls ? m.errors / m.calls : 0)}</td>

@@ -31,7 +31,7 @@ function Side({ title, subtitle, status, text, error, metrics }: { title: string
         <StatusBadge status={status} />
       </div>
       <div className="mt-0.5 text-xs muted">{subtitle}</div>
-      <div className="mt-3 grid grid-cols-2 gap-3 rounded-lg border border-black/[0.06] p-3 text-sm sm:grid-cols-4 dark:border-white/[0.06]">{metrics}</div>
+      <div className="mt-3 grid grid-cols-2 gap-3 whitespace-nowrap rounded-lg border border-black/[0.06] p-3 text-sm 2xl:grid-cols-4 dark:border-white/[0.06]">{metrics}</div>
       {error && <div role="alert" className="mt-3 rounded-lg bg-red-50 p-3 font-mono text-xs text-red-900 dark:bg-red-500/10 dark:text-red-200">{error}</div>}
       <div className="mt-3 flex-1 whitespace-pre-wrap break-words rounded-lg bg-black/[0.02] p-3 text-sm leading-relaxed dark:bg-white/[0.03]" data-testid="compare-output">
         {text ?? <span className="muted">(no output)</span>}

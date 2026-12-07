@@ -44,7 +44,7 @@ function Json({ value }: { value: unknown }) {
   return (
     <div className="relative">
       <div className="absolute right-1 top-1"><CopyButton text={text} /></div>
-      <pre className="max-h-96 overflow-auto rounded-lg bg-black/[0.03] p-3 font-mono text-xs leading-relaxed dark:bg-white/[0.04]">{text}</pre>
+      <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-black/[0.03] p-3 pr-14 font-mono text-xs leading-relaxed dark:bg-white/[0.04]">{text}</pre>
     </div>
   );
 }
@@ -165,22 +165,21 @@ function Waterfall({ detail, selected, onSelect }: { detail: TraceDetail; select
           <li key={span.id} role="treeitem" aria-selected={isSel}>
             <button
               onClick={() => onSelect(span.id)}
-              className={`grid w-full grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-center gap-3 rounded-md px-2 py-1.5 text-left transition ${isSel ? 'bg-cyan-50 dark:bg-cyan-400/[0.08]' : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'}`}
+              className={`block w-full rounded-md px-2 py-1.5 text-left transition ${isSel ? 'bg-cyan-50 dark:bg-cyan-400/[0.08]' : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'}`}
             >
               <span className="flex min-w-0 items-center gap-1.5" style={{ paddingLeft: depth * 14 }}>
                 {depth > 0 && <span className="text-black/20 dark:text-white/20" aria-hidden>└</span>}
                 <KindBadge kind={span.kind} />
-                <span className="truncate text-sm">{span.name}</span>
+                <span className="min-w-0 truncate text-sm" title={span.name}>{span.name}</span>
                 {span.status === 'error' && <span className="text-xs font-semibold text-red-600 dark:text-red-400" aria-label="error">✕</span>}
+                <span className="num ml-auto shrink-0 pl-2 text-[11px] muted">{formatMs(span.latencyMs)}</span>
               </span>
-              <span className="relative h-5">
-                <span className="absolute inset-y-2 left-0 right-0 rounded bg-black/[0.04] dark:bg-white/[0.05]" aria-hidden />
+              <span className="relative mt-1 block h-1.5" style={{ marginLeft: depth * 14 }} aria-hidden>
+                <span className="absolute inset-0 rounded bg-black/[0.04] dark:bg-white/[0.05]" />
                 <span
-                  className={`absolute inset-y-1 rounded ${span.status === 'error' ? 'bg-[#dc3c3d]' : span.kind === 'llm' ? 'bg-[#257de0] dark:bg-[#338ced]' : 'bg-slate-400 dark:bg-slate-500'}`}
+                  className={`absolute inset-y-0 rounded ${span.status === 'error' ? 'bg-[#dc3c3d]' : span.kind === 'llm' ? 'bg-[#257de0] dark:bg-[#338ced]' : 'bg-slate-400 dark:bg-slate-500'}`}
                   style={{ left: `${Math.min(left, 98.5)}%`, width: `${Math.min(width, 100 - Math.min(left, 98.5))}%` }}
-                  aria-hidden
                 />
-                <span className="num absolute -top-0.5 right-0 text-[10px] muted">{formatMs(span.latencyMs)}</span>
               </span>
             </button>
           </li>
@@ -208,7 +207,7 @@ export function TraceDetailPage() {
   const d = detail.data;
   const t = d.trace;
   const llmSpans = d.spans.filter((s) => s.kind === 'llm');
-  const defaultSel = (llmSpans.length === 1 ? llmSpans[0] : d.spans.find((s) => s.status === 'error') ?? flattenTree(d.spans)[0]?.span)?.id ?? '';
+  const defaultSel = (llmSpans.length === 1 ? llmSpans[0] : d.spans.find((s) => s.status === 'error' && s.errorMessage) ?? flattenTree(d.spans)[0]?.span)?.id ?? '';
   const selectedId = sel ?? defaultSel;
   const selected = d.spans.find((s) => s.id === selectedId);
 

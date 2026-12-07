@@ -118,3 +118,21 @@ describe('span lookup', () => {
     expect((await app.inject({ method: 'GET', url: '/api/spans/missing' })).statusCode).toBe(404);
   });
 });
+
+describe('static dashboard serving', () => {
+  it('serves index.html for SPA routes but 404s for missing assets', async () => {
+    const { mkdtempSync, writeFileSync, mkdirSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const { tmpdir } = await import('node:os');
+    const dir = mkdtempSync(join(tmpdir(), 'llmscope-static-'));
+    writeFileSync(join(dir, 'index.html'), '<!doctype html><title>llmscope</title>');
+    mkdirSync(join(dir, 'assets'));
+    writeFileSync(join(dir, 'assets', 'app.js'), 'console.log(1)');
+    const { app: a } = await buildServer({ dbPath: ':memory:', staticDir: dir });
+    expect((await a.inject({ url: '/traces/abc' })).body).toContain('<title>llmscope</title>');
+    expect((await a.inject({ url: '/assets/app.js' })).headers['content-type']).toMatch(/javascript/);
+    expect((await a.inject({ url: '/assets/missing-123.js' })).statusCode).toBe(404);
+    expect((await a.inject({ url: '/api/nope' })).statusCode).toBe(404);
+    await a.close();
+  });
+});

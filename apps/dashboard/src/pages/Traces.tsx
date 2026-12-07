@@ -137,8 +137,8 @@ export function Traces() {
         }
       />
 
-      <div className="card mb-3 grid grid-cols-2 gap-2 p-3 sm:grid-cols-3 lg:grid-cols-[2fr_repeat(5,1fr)_auto]" role="search">
-        <div className="relative col-span-2 sm:col-span-3 lg:col-span-1">
+      <div className="card mb-3 flex flex-wrap gap-2 p-3 [&>select]:min-w-[130px] [&>select]:flex-[1_1_130px] [&>select]:w-auto" role="search">
+        <div className="relative min-w-[220px] flex-[3_1_260px]">
           <label htmlFor="q" className="sr-only">Search</label>
           <input id="q" ref={searchRef} className="input pr-8" placeholder="Search prompts, responses, names…" value={search} onChange={(e) => setSearch(e.target.value)} onKeyDown={(e) => e.key === 'Escape' && e.currentTarget.blur()} />
           <span className="kbd absolute right-2 top-1/2 -translate-y-1/2" aria-hidden>/</span>
@@ -183,7 +183,7 @@ export function Traces() {
       {items.length > 0 && (
         <div className="card overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[860px] text-sm" aria-label="Traces">
+            <table className="w-full min-w-[900px] text-sm [&_td]:whitespace-nowrap" aria-label="Traces">
               <thead>
                 <tr className="label border-b border-black/[0.06] text-left dark:border-white/[0.06]">
                   <th className="px-4 py-2.5 font-medium">Name</th>

@@ -55,3 +55,6 @@ One line each: what was chosen and why.
 - **OTLP attributes follow the GenAI semantic conventions where they exist** (`gen_ai.system`, `gen_ai.request.model`, `gen_ai.usage.*`); llmscope-specific values use the `llmscope.*` namespace.
 - **Non-hex ids (e.g. from custom SDK spans) are mapped to stable SHA-256-derived hex ids** in OTLP — parent links survive the export.
 - **Exports are built in memory** — fine for local volumes; streaming export is on the roadmap.
+- **SPA fallback serves `index.html` only for extension-less paths** — a missing asset returns 404 instead of HTML (found during the visual pass: stale asset requests broke the page with a MIME error).
+- **Span waterfall rows are two lines (name + timing bar)** — readable span names in the narrow column; the failing span with a message is selected by default.
+- **Playwright e2e runs against the built CLI in `--demo` mode** (`webServer` in playwright.config.ts) — tests exactly what `npx llmscope --demo` ships.

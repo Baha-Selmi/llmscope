@@ -40,32 +40,33 @@ const MODELS: ModelSpec[] = [
   { model: 'acme-finetune-v2', provider: 'openai', speed: 12, ttft: [300, 700], weight: 3, reportsUsage: true },
 ];
 
-const QUESTIONS = [
-  'How do I reset my password if I no longer have access to my email?',
-  'Summarize the attached incident report in three bullet points.',
-  'What is the refund policy for annual plans cancelled after 30 days?',
-  'Translate "Your order has shipped" into French, German and Spanish.',
-  'Write a SQL query that returns the top 10 customers by revenue this quarter.',
-  'Classify this ticket: "The app crashes when I upload a PNG larger than 5MB".',
-  'Explain the difference between a mutex and a semaphore to a junior engineer.',
-  'Draft a polite reply declining the meeting invite for Thursday.',
-  'Extract the invoice number, total and due date from this text.',
-  'My email is jane.cooper@example.com, why was my card declined?',
-  'Generate five product name ideas for a solar-powered phone charger.',
-  'Rewrite this paragraph to be more concise and friendly.',
-  'Is it safe to store API keys like sk-live-51Habcdefghijklmnopqrstuv in the frontend?',
-  'What are the main risks in this vendor contract clause?',
-  'Suggest unit tests for a function that parses ISO-8601 durations.',
-];
-
-const ANSWERS = [
-  'Sure. Here is a short, step-by-step answer that covers the most common case and links to the relevant settings page.',
-  'Based on the policy documents retrieved, annual plans cancelled after 30 days are refunded pro rata, minus any discounts applied at purchase.',
-  'Here is a concise summary:\n- Root cause: expired TLS certificate on the edge proxy\n- Impact: 23 minutes of elevated 5xx errors\n- Follow-up: automate certificate rotation',
-  'The ticket describes a crash during image upload. Category: bug · Severity: high · Component: media-uploader.',
-  'SELECT customer_id, SUM(amount) AS revenue FROM orders WHERE created_at >= date_trunc(\'quarter\', now()) GROUP BY 1 ORDER BY 2 DESC LIMIT 10;',
-  'A mutex allows exactly one holder at a time and must be released by the owner; a semaphore keeps a counter and lets up to N holders proceed.',
-  'Thank you for the invitation. Unfortunately I have a conflict on Thursday, but I would be glad to find another time next week.',
+const QA: readonly (readonly [string, string])[] = [
+  ['How do I reset my password if I no longer have access to my email?', 'You can reset it from the sign-in page: choose "Forgot password", then "I cannot access this email". We will verify your identity with your last invoice number and send a reset link to a new address.'],
+  ['Summarize the attached incident report in three bullet points.', `- Root cause: an expired TLS certificate on the edge proxy
+- Impact: 23 minutes of elevated 5xx errors for EU customers
+- Follow-up: automate certificate rotation and add expiry alerts`],
+  ['What is the refund policy for annual plans cancelled after 30 days?', 'Annual plans cancelled after 30 days are refunded pro rata for the unused months, minus any discount applied at purchase (policy KB-114).'],
+  ['Translate "Your order has shipped" into French, German and Spanish.', `French: "Votre commande a été expédiée."
+German: "Ihre Bestellung wurde versandt."
+Spanish: "Tu pedido ha sido enviado."`],
+  ['Write a SQL query that returns the top 10 customers by revenue this quarter.', `SELECT customer_id, SUM(amount) AS revenue
+FROM orders
+WHERE created_at >= date_trunc('quarter', now())
+GROUP BY customer_id
+ORDER BY revenue DESC
+LIMIT 10;`],
+  ['Classify this ticket: "The app crashes when I upload a PNG larger than 5MB".', 'Category: bug · Severity: high · Component: media-uploader. Likely an unhandled size limit in the image pipeline.'],
+  ['Explain the difference between a mutex and a semaphore to a junior engineer.', 'A mutex is a lock with exactly one owner: whoever locks it must unlock it. A semaphore is a counter that lets up to N callers in at once, and any caller can signal it.'],
+  ['Draft a polite reply declining the meeting invite for Thursday.', 'Thanks for the invitation! Unfortunately I have a conflict on Thursday, but I would be glad to find another time next week. Would Tuesday afternoon work?'],
+  ['Extract the invoice number, total and due date from this text.', '{ "invoiceNumber": "INV-20931", "total": 1249.00, "currency": "EUR", "dueDate": "2026-12-31" }'],
+  ['My email is jane.cooper@example.com, why was my card declined?', 'I am sorry about that. The decline came from your bank (code 51: insufficient funds). Please try another card or contact your bank; no charge was made on our side.'],
+  ['Generate five product name ideas for a solar-powered phone charger.', `1. SunSip
+2. Lumen Pocket
+3. Daycharge
+4. Solstice Go
+5. Brightcell`],
+  ['Is it safe to store API keys like sk-live-51Habcdefghijklmnopqrstuv in the frontend?', 'No. Anything shipped to the browser is public. Keep secret keys on the server and expose only a narrowly scoped endpoint or a publishable key to the client.'],
+  ['What are the main risks in this vendor contract clause?', 'Two risks stand out: the unlimited liability for data breaches falls entirely on you, and the 12-month auto-renewal has a 90-day notice window that is easy to miss.'],
 ];
 
 const SYSTEMS = [
@@ -106,9 +107,10 @@ interface LlmOpts {
 function llmSpan(o: LlmOpts): IngestSpan {
   const { r } = o;
   const spec = o.spec ?? weighted(r, MODELS);
-  const question = o.question ?? pick(r, QUESTIONS);
+  const qa = o.question ? (QA.find((x) => x[0] === o.question) ?? pick(r, QA)) : pick(r, QA);
+  const question = qa[0];
   const system = pick(r, SYSTEMS);
-  const answer = pick(r, ANSWERS);
+  const answer = qa[1];
   const streaming = r() < 0.55;
   const prompt: LlmPrompt = {
     messages: [{ role: 'system', content: system }, { role: 'user', content: question }],
@@ -180,7 +182,7 @@ export function makeTrace(r: Rand, start: number): DemoTrace {
   if (roll < 0.75) {
     // RAG question answering: retrieve -> rerank -> llm
     const root = hex(r, 16);
-    const q = pick(r, QUESTIONS);
+    const q = pick(r, QA)[0];
     let t = start + 2;
     const retrieve = child(r, root, 'vector_search', 'retrieval', t, between(r, 25, 180), { query: q, topK: 8, index: 'kb-articles' }, { hits: between(r, 3, 8), bestScore: Number((0.7 + r() * 0.25).toFixed(3)) });
     t = retrieve.endTime! + 1;
@@ -194,7 +196,7 @@ export function makeTrace(r: Rand, start: number): DemoTrace {
 
   // Multi-step support agent with tools.
   const root = hex(r, 16);
-  const q = pick(r, QUESTIONS);
+  const q = pick(r, QA)[0];
   const spans: IngestSpan[] = [];
   let t = start + 3;
   const plan = llmSpan({ r, start: t, parentId: root, name: 'plan', question: q, spec: pick(r, MODELS.slice(0, 5)), forceError: false });

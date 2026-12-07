@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "pnpm --parallel --filter llmscope --filter @llmscope/dashboard dev",
     "lint": "eslint .",
-    "typecheck": "pnpm -r typecheck",
+    "typecheck": "pnpm -r typecheck && tsc -p e2e/tsconfig.json",
     "test": "pnpm -r test",
     "build": "pnpm --filter @llmscope/dashboard build && pnpm --filter llmscope --filter @llmscope/sdk build",
     "e2e": "playwright test",

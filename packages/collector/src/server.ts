@@ -69,7 +69,8 @@ export async function buildServer(opts: ServerOptions = {}): Promise<Built> {
     await app.register(fastifyStatic, { root: staticDir, wildcard: false });
     app.setNotFoundHandler((req, reply) => {
       const url = req.url.split('?')[0] ?? '';
-      if (req.method === 'GET' && !url.startsWith('/api') && !url.startsWith('/v1')) return reply.sendFile('index.html');
+      // SPA fallback only for page routes; a missing asset (has an extension) must 404, not return HTML.
+      if (req.method === 'GET' && !url.startsWith('/api') && !url.startsWith('/v1') && !/\.[a-z0-9]+$/i.test(url)) return reply.sendFile('index.html');
       return reply.code(404).send({ error: 'not found' });
     });
   }
