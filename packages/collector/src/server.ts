@@ -7,6 +7,7 @@ import { Store } from './store.js';
 import { CostEngine, loadDefaultPricing } from './pricing.js';
 import { registerApi } from './api.js';
 import { registerProxy } from './proxy/index.js';
+import { registerReplay } from './proxy/replay.js';
 import { ValidationError } from './validate.js';
 import { seedDemo, startDemoTicker } from './demo.js';
 import type { PricingTable } from './types.js';
@@ -53,6 +54,7 @@ export async function buildServer(opts: ServerOptions = {}): Promise<Built> {
 
   registerApi(app, { store, upstream, demo: opts.demo ?? false });
   registerProxy(app, { store, upstream, mockSpeed: opts.mockSpeed });
+  registerReplay(app, { store, upstream, mockSpeed: opts.mockSpeed });
 
   const retention = () => {
     const days = store.getSettings().retentionDays;

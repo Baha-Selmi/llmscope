@@ -48,3 +48,6 @@ One line each: what was chosen and why.
 - **Demo prompts deliberately include a fake email and API key** — shows the redaction pipeline working on first launch.
 - **Trace error message = first errored span that has a message** — a failed parent with no message shouldn't hide the child's real error.
 - **CLI uses `node:util` parseArgs** — no CLI framework dependency.
+- **Replay sends the stored (already redacted) prompt** — the raw prompt is never kept, by design; replays of prompts containing redacted secrets will differ from the original call. Documented in the Compare UI.
+- **Replay is non-streaming and recorded as its own trace (`source=replay`, tag `replay`, `metadata.replayOf`)** — replays cost money and deserve the same visibility as any call.
+- **Upstream failures during replay return 200 with `replay.status = error`** — the comparison itself succeeded; the UI shows the error side by side.
